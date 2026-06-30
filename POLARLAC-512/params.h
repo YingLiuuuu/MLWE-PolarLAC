@@ -15,7 +15,7 @@ File Description: Defines parameter constants for the optimized POLARLAC-512Ligh
 #define RL_KEM_N_LEN_BYTES 128
 #define RL_KEM_K 2
 #define RL_KEM_Q 257
-#define RL_KEM_T 1521
+#define RL_KEM_T 1849
 #define RL_KEM_N_Half 512
 #define MESSAGE_LEN_BYTES 64
 #define MLWE_VEC_COEFFS (RL_KEM_K * RL_KEM_N)
