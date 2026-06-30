@@ -1,0 +1,15 @@
+.DS_Store
+
+# Local build artifacts produced by the Makefiles.
+*/test
+*/kat_kem
+*/cycles_test
+*/bench_byte
+*.o
+*.s
+*.bc
+*.lto.o
+output.*
+
+# Generated KAT/test output directories.
+*/output/
