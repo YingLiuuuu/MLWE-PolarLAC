@@ -69,12 +69,12 @@ static inline void sample_unpack_7bytes_to_8_7bit(uint8_t *dst, const uint8_t *s
                      |  ((src[6] >> 7) & 1U));
 }
 
-static inline void sample_ternary_9_128_avx2(int16_t *a, const uint8_t *buf)
+static inline void sample_ternary_11_128_avx2(int16_t *a, const uint8_t *buf)
 {
     uint8_t kbuf[16] POLARLAC_SAMPLE_ALIGN32;
     const __m256i one = _mm256_set1_epi16(1);
-    const __m256i nine = _mm256_set1_epi16(9);
-    const __m256i high = _mm256_set1_epi16(118);
+    const __m256i low = _mm256_set1_epi16(11);
+    const __m256i high = _mm256_set1_epi16(116);
     unsigned int in = 0;
 
     for (unsigned int j = 0; j < RL_KEM_N; j += 16) {
@@ -84,8 +84,8 @@ static inline void sample_ternary_9_128_avx2(int16_t *a, const uint8_t *buf)
 
         __m128i kb = _mm_loadu_si128((const __m128i *)(const void *)kbuf);
         __m256i k = _mm256_cvtepu8_epi16(kb);
-        __m256i mneg = _mm256_and_si256(_mm256_cmpgt_epi16(nine, k), one);  /* k < 9 */
-        __m256i mpos = _mm256_and_si256(_mm256_cmpgt_epi16(k, high), one);  /* k > 118 */
+        __m256i mneg = _mm256_and_si256(_mm256_cmpgt_epi16(low, k), one);   /* k < 11 */
+        __m256i mpos = _mm256_and_si256(_mm256_cmpgt_epi16(k, high), one);  /* k > 116 */
         __m256i r = _mm256_sub_epi16(mpos, mneg);
         _mm256_storeu_si256((__m256i *)(void *)(a + j), r);
     }
@@ -162,7 +162,7 @@ static void poly_generate_uniformQ_avx(polarlac_polymat *a, const uint8_t *seed,
 }
 
 
-// Ternary sampler: {-1:9/128; 0:110/128; 1:9/128}.
+// Ternary sampler: {-1:11/128; 0:106/128; 1:11/128}.
 static void poly_generate_tenary_avx(int16_t *a, const uint8_t *seed, uint8_t nonce)
 {
     uint8_t buf[TERNARY_SAMPLE_BYTES] POLARLAC_SAMPLE_ALIGN32;
@@ -170,7 +170,7 @@ static void poly_generate_tenary_avx(int16_t *a, const uint8_t *seed, uint8_t no
 
     bit_xof128_stream_init(&stream, seed, KEM_SEED_LEN_BYTES, nonce);
     bit_xof128_stream_squeeze(&stream, buf, TERNARY_SAMPLE_BYTES);
-    sample_ternary_9_128_avx2(a, buf);
+    sample_ternary_11_128_avx2(a, buf);
     bit_xof128_stream_release(&stream);
 }
 
@@ -199,10 +199,10 @@ static void poly_generate_tenary_x4_avx(int16_t *a0, int16_t *a1, int16_t *a2, i
 
     bit_xof128x4_bytes(buf0, buf1, buf2, buf3, TERNARY_SAMPLE_BYTES,
                        in0, in1, in2, in3, KEM_SEED_LEN_BYTES + 1);
-    sample_ternary_9_128_avx2(a0, buf0);
-    sample_ternary_9_128_avx2(a1, buf1);
-    sample_ternary_9_128_avx2(a2, buf2);
-    sample_ternary_9_128_avx2(a3, buf3);
+    sample_ternary_11_128_avx2(a0, buf0);
+    sample_ternary_11_128_avx2(a1, buf1);
+    sample_ternary_11_128_avx2(a2, buf2);
+    sample_ternary_11_128_avx2(a3, buf3);
 }
 #endif /* BIT_USE_SHAKE */
 
@@ -263,7 +263,7 @@ static void poly_generate_tenary_c_sm3(int16_t *a, const uint8_t *seed, uint8_t 
 
     bit_xof128_stream_init(&stream, seed, KEM_SEED_LEN_BYTES, nonce);
     bit_xof128_stream_squeeze(&stream, buf, TERNARY_SAMPLE_BYTES);
-    sample_ternary_9_128_avx2(a, buf);
+    sample_ternary_11_128_avx2(a, buf);
     bit_xof128_stream_release(&stream);
 }
 
