@@ -135,7 +135,14 @@ int kem_keygen(
     }
     return 0;
 }
-
+/// @brief      
+/// @param pk 
+/// @param pk_len_bytes 
+/// @param ss 
+/// @param ss_len_bytes 
+/// @param ct 
+/// @param ct_len_bytes 
+/// @return 
 int kem_enc(
     unsigned char *pk, unsigned long long pk_len_bytes,
     unsigned char *ss, unsigned long long *ss_len_bytes,
